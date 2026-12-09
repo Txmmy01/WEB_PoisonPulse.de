@@ -1,121 +1,41 @@
-# PoisonPulse.de
+# PoisonPulse
 
-Creator- und Community-Website für PoisonPulse, HugoSMP und den **[POISN]**-Clan.
+Die neue Community-Website von PoisonPulse.
 
-## Funktionen
+## Aktueller Stand
 
-- Responsive Creator-Landingpage mit PoisonPulse-Branding und Logo
-- Umschaltbares Dark-/Light-Theme
-- Creator-Links: YouTube, Twitch und Discord
-- Dynamische Clan-Mitgliederliste
-- Öffentliches Bewerbungsformular
-- News-Bereich
-- 24-Türchen-Adventskalender mit datumsabhängiger Freischaltung
-- Admin-Dashboard für News, Clanmitglieder, Bewerbungen und Adventskalender
-- Benutzername/Passwort-Login über serverseitige Umgebungsvariablen
-- SQLite-Datenbank für persistente Speicherung auf der KVM
+Dies ist die erste, neu aufgebaute Frontend-Version. Enthalten sind:
 
-## Deployment auf der KVM
+- Responsive Website mit Sidebar und mobiler Navigation
+- Startseite mit Discord-CTA und Video-Teaser
+- PoisnClan-Seite mit Clanstruktur
+- Videos- und Live-Seite als vorbereitete Bereiche
+- Login-/Registrierungsoberfläche (noch ohne Backend-Anbindung)
 
-Voraussetzungen: Node.js 20 oder neuer und npm.
+## Entwicklung
 
-1. Repository auf die KVM klonen und in den Projektordner wechseln.
-2. Abhängigkeiten installieren:
-   ```bash
-   npm install
-   ```
-3. Beispiel-Konfiguration kopieren:
-   ```bash
-   cp .env.example .env
-   ```
-4. `.env` bearbeiten. Setze einen eigenen Admin-Benutzernamen, ein starkes Passwort (mindestens 12 Zeichen) und einen langen zufälligen `SESSION_SECRET`. Beispiel für einen geheimen Schlüssel:
-   ```bash
-   openssl rand -hex 48
-   ```
-   Als `DATA_DIR` einen persistenten Ordner auf der KVM angeben, z. B. `/var/lib/poisonpulse`.
-5. Datenordner anlegen und dem Linux-Benutzer der App Schreibrechte geben:
-   ```bash
-   sudo mkdir -p /var/lib/poisonpulse
-   sudo chown -R $USER:$USER /var/lib/poisonpulse
-   ```
-6. Starten:
-   ```bash
-   npm start
-   ```
-7. Reverse Proxy (z. B. Nginx/Caddy) auf `127.0.0.1:3000` konfigurieren und HTTPS aktivieren. Die App bindet an `0.0.0.0`; den Node-Port nicht ungeschützt ins Internet freigeben.
-
-Für Debian 13 empfehlen wir die mitgelieferte systemd-Vorlage unter `deploy/poisonpulse.service.example`; siehe den Debian-13-Abschnitt weiter unten.
-
-## Speicher & Sicherheit
-
-- Inhalte und Bewerbungen liegen in `$DATA_DIR/poisonpulse.sqlite`.
-- Login-Sitzungen werden ebenfalls im Datenordner gespeichert.
-- `.env` enthält Zugangsdaten und darf niemals committet oder öffentlich geteilt werden.
-- `.env.example` enthält ausschließlich Platzhalter.
-- Backups: App stoppen oder SQLite-Backup mit `sqlite3`/Backup-Tool erstellen und den kompletten `DATA_DIR` sichern.
-- Admin-Login ist durch Rate-Limit begrenzt; Session-Cookie ist HttpOnly und SameSite Strict.
-- Für Produktion HTTPS über Reverse Proxy verwenden.
-
-## Debian 13: systemd, Nginx und Backups
-
-Beispiel-Konfigurationen liegen unter `deploy/` und `scripts/`:
-
-- `deploy/poisonpulse.service.example` – systemd-Dienst mit eingeschränkten Rechten
-- `deploy/nginx-poisonpulse.conf.example` – Reverse Proxy für Nginx
-- `scripts/backup.sh` – konsistente SQLite-Backups inklusive Session-Datenbank
-
-Für einen eigenen Linux-Dienstbenutzer und die Verzeichnisse:
-
-```bash
-sudo apt update
-sudo apt install -y nodejs npm nginx sqlite3
-sudo adduser --system --group --home /opt/poisonpulse poisonpulse
-sudo mkdir -p /opt/poisonpulse /var/lib/poisonpulse /var/backups/poisonpulse
-sudo chown -R poisonpulse:poisonpulse /opt/poisonpulse /var/lib/poisonpulse /var/backups/poisonpulse
-sudo chmod 700 /var/lib/poisonpulse
-```
-
-Repository nach `/opt/poisonpulse` deployen, dort `npm ci --omit=dev` ausführen und die Datei `.env` mit restriktiven Rechten ablegen (`chown root:poisonpulse .env && chmod 640 .env`). Den Dienstbenutzer `poisonpulse` für `DATA_DIR` schreibberechtigen.
-
-Die Beispiel-Service-Datei nach `/etc/systemd/system/poisonpulse.service` kopieren, Pfade bei Bedarf anpassen und aktivieren:
-
-```bash
-sudo systemctl daemon-reload
-sudo systemctl enable --now poisonpulse
-sudo systemctl status poisonpulse
-```
-
-Nginx-Beispiel nach `/etc/nginx/sites-available/poisonpulse` kopieren, Domain einsetzen, aktivieren und danach HTTPS mit Certbot einrichten:
-
-```bash
-sudo ln -s /etc/nginx/sites-available/poisonpulse /etc/nginx/sites-enabled/
-sudo nginx -t && sudo systemctl reload nginx
-```
-
-Backups manuell ausführen:
-
-```bash
-sudo -u poisonpulse DATA_DIR=/var/lib/poisonpulse BACKUP_DIR=/var/backups/poisonpulse bash scripts/backup.sh
-```
-
-Für produktiven Betrieb zusätzlich regelmäßige externe/off-server Backups einrichten.
-
-## Lokal testen
+Voraussetzung: Node.js 20 oder neuer.
 
 ```bash
 npm install
-cp .env.example .env
-# .env ausfüllen
-npm start
+npm run dev
 ```
 
-Dann Website unter `http://localhost:3000` und Admin unter `http://localhost:3000/admin/` öffnen.
+Für einen Produktionsbuild:
 
-## Projektstruktur
+```bash
+npm run build
+npm run preview
+```
 
-- `index.html` – öffentliche Website
-- `admin/index.html` – Admin-Dashboard
-- `js/site.js` – öffentliche API-Anbindung
-- `server.js` – Express-Backend, Login und API
-- `.env.example` – sichere Vorlage für KVM-Umgebungsvariablen
-- `data/` – zur Laufzeit angelegte SQLite-Datenbank (nicht committen)
+## Konfiguration
+
+`.env.example` dokumentiert die späteren Server-Konfigurationswerte für Discord, YouTube und Twitch. Zugangsdaten und API-Schlüssel dürfen niemals in Frontend-Dateien oder in den Browser-Build gelangen. Die tatsächliche Integration erfolgt später serverseitig.
+
+## Nächste Schritte
+
+1. Echtes PoisonPulse-Logo als Asset ergänzen.
+2. Discord-, YouTube- und Twitch-Kanäle konfigurieren.
+3. Node.js-Backend, Registrierung, Login und Admin-Freischaltung ergänzen.
+4. Admin-Panel für Bot-Erstellung und Bot-Zuweisung bauen.
+5. Mitgliederansicht mit ausschließlich Start-/Stop-Funktion integrieren.
