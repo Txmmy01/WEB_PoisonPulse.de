@@ -93,7 +93,6 @@ document.querySelectorAll("[data-page], [data-page-link]").forEach(link => {
   });
 });
 
-// pushState does not emit hashchange. popstate handles browser Back/Forward.
 window.addEventListener("popstate", () => {
   navigate(location.hash.slice(1), { scroll: false });
 });
@@ -122,7 +121,9 @@ document.addEventListener("click", event => {
 function openAuth(mode) {
   authMode = mode === "register" ? "register" : "login";
   const registering = authMode === "register";
-  lastFocusedElement = document.activeElement;
+  if (!modal.classList.contains("open")) {
+    lastFocusedElement = document.activeElement;
+  }
 
   document.querySelector("#auth-title").textContent =
     registering ? "Account erstellen." : "Willkommen zurück.";
